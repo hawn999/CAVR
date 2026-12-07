@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CARI: Chain-Aware Recursive Induction for coherent multi-step abstract reasoning with the CAVR benchmark.">
+  <title>CARI: Chain-Aware Recursive Induction for Coherent Multi-Step Abstract Reasoning · AAAI 2027</title>
+  <style>
+    :root {
+      --paper: #fbf8f3;
+      --paper-warm: #f4eee6;
+      --surface: #ffffff;
+      --ink: #29303a;
+      --ink-soft: #59616b;
+      --accent: #68628e;
+      --accent-deep: #383847;
+      --teal: #347d78;
+      --amber: #a96e2f;
+      --line: rgba(104, 98, 142, 0.2);
+      --shadow: rgba(55, 50, 70, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, var(--paper) 0%, #fff 42%, var(--paper) 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+
+    button, a { font: inherit; }
+    button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+      outline: 3px solid rgba(104, 98, 142, 0.34);
+      outline-offset: 3px;
+    }
+
+    .container { width: min(1000px, calc(100% - 44px)); margin: 0 auto; }
+
+    .hero {
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-bottom: 72px;
+      overflow: hidden;
+      background: var(--paper-warm);
+    }
+
+    .hero-top {
+      position: relative;
+      min-height: 78svh;
+      display: flex;
+      align-items: center;
+      isolation: isolate;
+      background-image:
+        linear-gradient(90deg, rgba(251,248,243,.05) 0%, rgba(251,248,243,.28) 42%, rgba(244,238,230,.88) 70%, rgba(244,238,230,.98) 100%),
+        linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.02) 58%, rgba(251,248,243,.98) 100%),
+        url("assets/cavr_samples/RAVEN_5415_train.png");
+      background-position: center, center, left 48%;
+      background-repeat: no-repeat;
+      background-size: cover, cover, min(69vw, 1080px) auto;
+    }
+
+    .hero-top::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 150px;
+      background: linear-gradient(180deg, rgba(251,248,243,0) 0%, var(--paper) 90%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .hero-inner {
+      width: min(1640px, calc(100% - 80px));
+      margin: 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      padding: 70px 0 96px;
+    }
+
+    .hero-copy {
+      width: min(760px, 58vw);
+      text-align: right;
+      animation: hero-in 760ms cubic-bezier(.2,.75,.2,1) both;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.2;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .title {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-size: 48px;
+      line-height: 1.04;
+      font-weight: 760;
+      letter-spacing: 0;
+      text-shadow: 0 1px 0 rgba(255,255,255,.78);
+    }
+
+    .title-line { display: block; }
+    .tagline {
+      max-width: 680px;
+      margin: 24px 0 0 auto;
+      color: rgba(41,48,58,.82);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .hero-authors {
+      max-width: 720px;
+      margin: 20px 0 0 auto;
+      color: rgba(41,48,58,.86);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .author-list { font-weight: 680; }
+    .author-list span { display: inline-block; white-space: nowrap; }
+    .author-note { margin-top: 4px; color: var(--ink-soft); font-size: 12px; }
+    .affiliation-list { margin-top: 8px; color: var(--ink-soft); font-size: 12px; line-height: 1.48; }
+    .affiliation-list span { display: block; }
+
+    .project-links {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+
+    .project-button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border: 1px solid rgba(255,255,255,.62);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgba(255,255,255,.68);
+      box-shadow: 0 12px 34px rgba(79,70,105,.12);
+      backdrop-filter: blur(18px) saturate(1.15);
+      -webkit-backdrop-filter: blur(18px) saturate(1.15);
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+    }
+
+    .project-button.primary {
+      color: #fff;
+      border-color: rgba(56,56,71,.74);
+      background: linear-gradient(180deg, #49495e 0%, var(--accent-deep) 100%);
+      box-shadow: 0 14px 36px rgba(56,56,71,.24);
+    }
+
+    a.project-button:hover {
+      transform: translateY(-2px);
+      background: #fff;
+      box-shadow: 0 18px 42px rgba(79,70,105,.17);
+    }
+
+    .project-button[aria-disabled="true"] { cursor: default; color: rgba(41,48,58,.72); }
+    .button-meta { color: rgba(41,48,58,.58); font-size: 11px; font-weight: 650; }
+    .project-button.primary .button-meta { color: rgba(255,255,255,.68); }
+
+    section.content-section { margin-bottom: 68px; scroll-margin-top: 24px; }
+    .section-heading {
+      display: grid;
+      grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+      padding-top: 28px;
+      border-top: 1px solid var(--line);
+    }
+
+    .section-title {
+      margin: 0;
+      color: var(--accent-deep);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-size: 25px;
+      line-height: 1.22;
+      font-weight: 740;
+      letter-spacing: 0;
+    }
+
+    .section-body { min-width: 0; }
+    .lead { margin: 0; color: #303845; font-size: 18px; line-height: 1.74; }
+    .content-block { margin: 16px 0 0; color: #444d58; font-size: 16px; line-height: 1.7; }
+    strong { color: var(--accent-deep); }
+
+    .segmented-control {
+      display: inline-flex;
+      max-width: 100%;
+      margin-top: 24px;
+      padding: 4px;
+      gap: 4px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.68);
+    }
+
+    .segment-button {
+      min-height: 38px;
+      padding: 8px 14px;
+      white-space: nowrap;
+      border: 0;
+      border-radius: 5px;
+      color: var(--ink-soft);
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+    }
+
+    .segment-button:hover:not(.active) { color: var(--accent-deep); background: rgba(104,98,142,.08); }
+    .segment-button.active { color: #fff; background: var(--accent-deep); box-shadow: 0 5px 14px rgba(56,56,71,.2); }
+
+    .concept-board {
+      margin-top: 26px;
+      padding: 20px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 16px 38px var(--shadow);
+    }
+
+    .concept-board-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+    .concept-board-header h3 { margin: 0 0 5px; color: var(--ink); font-size: 18px; line-height: 1.35; }
+    .concept-board-header p { margin: 0; color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+    .concept-badge {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border: 1px solid rgba(104,98,142,.22);
+      border-radius: 5px;
+      color: var(--accent-deep);
+      background: rgba(104,98,142,.08);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chain-legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: 12px; }
+    .legend-swatch { width: 10px; height: 10px; border: 1px solid rgba(89,97,107,.4); border-radius: 2px; background: #eef0f1; }
+    .legend-swatch.rollout { border-color: rgba(52,125,120,.55); background: rgba(52,125,120,.18); }
+    .legend-swatch.answer { border-color: rgba(169,110,47,.62); background: rgba(169,110,47,.18); }
+    .chain-board-scroll { width: 100%; overflow-x: auto; padding: 2px 0 10px; scrollbar-color: rgba(104,98,142,.34) transparent; }
+    .chain-matrix { display: flex; min-width: 550px; flex-direction: column; gap: 10px; }
+    .chain-row { display: grid; grid-template-columns: 82px minmax(0,1fr); gap: 10px; align-items: center; }
+    .row-label {
+      color: var(--ink-soft);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      font-weight: 650;
+      line-height: 1.3;
+      text-align: right;
+    }
+
+    .row-cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(62px,1fr)); gap: 8px; }
+    .chain-cell {
+      min-height: 66px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 8px 5px;
+      border: 1px solid rgba(89,97,107,.26);
+      border-radius: 6px;
+      background: #f0f1f1;
+    }
+
+    .chain-cell.visible { border-color: rgba(89,97,107,.42); background: #e9ebeb; }
+    .chain-cell.rollout { border-color: rgba(52,125,120,.48); border-style: dashed; background: rgba(52,125,120,.1); }
+    .chain-cell.answer { border: 2px solid rgba(169,110,47,.56); background: rgba(169,110,47,.1); }
+    .chain-cell.continue { border-style: dotted; background: transparent; }
+    .cell-token {
+      color: var(--ink);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .chain-cell.rollout .cell-token { color: var(--teal); }
+    .chain-cell.answer .cell-token { color: var(--amber); }
+    .cell-caption { color: var(--ink-soft); font-size: 9px; line-height: 1.25; text-align: center; }
+    .recursion-path {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 16px 0 0 92px;
+      color: var(--ink-soft);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+    }
+
+    .path-step { padding: 5px 7px; border: 1px solid rgba(52,125,120,.2); border-radius: 5px; background: rgba(52,125,120,.07); }
+    .path-arrow { color: var(--teal); }
+    .concept-note { margin: 16px 0 0; padding-top: 15px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; line-height: 1.58; }
+
+    .sample-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .sample-fact {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,.62);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .sample-viewer { margin: 26px 0 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 16px 38px var(--shadow); }
+    .sample-viewer img { display: block; width: 100%; height: auto; background: #fff; }
+    .sample-caption {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-soft);
+      background: rgba(251,248,243,.86);
+      font-size: 12px;
+    }
+
+    .sample-caption strong { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11px; }
+    .sample-status { color: var(--teal); white-space: nowrap; }
+    .sample-viewer.has-error img { min-height: 260px; opacity: 0; }
+    .sample-viewer.has-error { background: repeating-linear-gradient(135deg,#faf8f4,#faf8f4 12px,#f1ede7 12px,#f1ede7 24px); }
+
+    .method-flow {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      gap: 1px;
+      margin-top: 24px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--line);
+    }
+
+    .flow-step { min-height: 112px; padding: 18px; background: rgba(255,255,255,.74); }
+    .flow-step strong { display: block; margin-bottom: 7px; font-size: 14px; }
+    .flow-step p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.5; }
+    .method-kicker { margin: 28px 0 0; color: var(--accent); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+    .method-line { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1px; margin-top: 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--line); }
+    .method-item { min-height: 190px; padding: 20px; background: rgba(255,255,255,.74); }
+    .method-index { display: block; margin-bottom: 10px; color: var(--accent); font-size: 12px; font-weight: 750; text-transform: uppercase; }
+    .method-item h3 { margin: 0 0 10px; color: var(--accent-deep); font-size: 15px; line-height: 1.35; }
+    .method-item p { margin: 0; color: #3e4752; font-size: 13px; line-height: 1.58; }
+
+    .bibtex-note {
+      margin: 0 0 18px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.62;
+    }
+
+    .bibtex-box {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 16px 38px var(--shadow);
+    }
+
+    .bibtex-box pre {
+      margin: 0;
+      padding: 58px 20px 20px;
+      overflow-x: auto;
+      color: #303845;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.62;
+      tab-size: 2;
+    }
+
+    .copy-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid rgba(104,98,142,.22);
+      border-radius: 5px;
+      color: var(--accent-deep);
+      background: rgba(255,255,255,.9);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 160ms ease, transform 160ms ease;
+    }
+
+    .copy-button:hover { transform: translateY(-1px); background: #fff; }
+
+    footer { padding: 18px 0 42px; color: #85828d; font-size: 13px; text-align: center; }
+    footer p { margin: 5px 0; }
+    footer a { color: var(--accent); text-underline-offset: 3px; }
+
+    @keyframes hero-in {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .hero-top {
+        min-height: 72svh;
+        background-image:
+          linear-gradient(90deg,rgba(251,248,243,.14) 0%,rgba(251,248,243,.46) 38%,rgba(244,238,230,.92) 72%,rgba(244,238,230,.99) 100%),
+          linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.03) 58%,rgba(251,248,243,.98) 100%),
+          url("assets/cavr_samples/RAVEN_5415_train.png");
+        background-size: cover, cover, 82vw auto;
+      }
+      .hero-inner { width: min(100% - 34px,760px); padding: 56px 0 74px; }
+      .hero-copy { width: min(620px,75vw); }
+      .title { font-size: 39px; }
+      .section-heading { grid-template-columns: 1fr; gap: 18px; }
+      .method-flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .method-line { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .container { width: min(100% - 30px,1000px); }
+      .hero { margin-bottom: 52px; }
+      .hero-top {
+        min-height: 78svh;
+        align-items: flex-end;
+        background-image:
+          linear-gradient(90deg,rgba(251,248,243,.28) 0%,rgba(251,248,243,.52) 42%,rgba(244,238,230,.92) 78%,rgba(244,238,230,.99) 100%),
+          linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.08) 40%,rgba(251,248,243,.99) 100%),
+          url("assets/cavr_samples/RAVEN_5415_train.png");
+        background-position: center, center, 34% 18%;
+        background-size: cover, cover, 150vw auto;
+      }
+      .hero-inner { width: calc(100% - 28px); padding: 52px 0 60px; }
+      .hero-copy { width: 100%; }
+      .eyebrow { font-size: 12px; }
+      .title { font-size: 29px; line-height: 1.08; }
+      .tagline { font-size: 15px; }
+      .hero-authors { font-size: 13px; }
+      .affiliation-list { display: none; }
+      .project-links { gap: 8px; }
+      .project-button { min-height: 40px; padding: 10px 14px; font-size: 13px; }
+      section.content-section { margin-bottom: 52px; }
+      .section-title { font-size: 22px; }
+      .lead { font-size: 16px; }
+      .segmented-control { display: flex; width: 100%; }
+      .segment-button { flex: 1 0 auto; padding: 8px 10px; font-size: 12px; }
+      .concept-board { padding: 14px; }
+      .concept-board-header { flex-direction: column; gap: 10px; }
+      .chain-matrix { min-width: 510px; }
+      .recursion-path { justify-content: flex-start; margin-left: 0; }
+      .sample-caption { grid-template-columns: 1fr; gap: 5px; }
+      .sample-status { white-space: normal; }
+      .method-flow { grid-template-columns: 1fr; }
+      .flow-step { min-height: auto; }
+      .method-item { min-height: auto; }
+      .bibtex-box pre { padding: 56px 14px 16px; font-size: 11px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero" aria-label="CARI project overview">
+      <div class="hero-top">
+        <div class="hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">AAAI 2027</p>
+            <h1 class="title"><span class="title-line">CARI: Chain-Aware</span><span class="title-line">Recursive Induction for Coherent</span><span class="title-line">Multi-Step Abstract Reasoning</span></h1>
+            <p class="tagline">Introducing the CAVR Benchmark</p>
+            <div class="hero-authors">
+              <div class="author-list">
+                <span>Chengtai Li<sup>1,2,*</sup></span>,
+                <span>Huiwen Chen<sup>1,*</sup></span>,
+                <span>Jianfeng Ren<sup>1,3,†</sup></span>,
+                <span>Ruibin Bai<sup>1,3</sup></span>,
+                <span>Yitian Zhao<sup>2</sup></span>,
+                <span>Xudong Jiang<sup>4</sup></span>
+              </div>
+              <div class="author-note"><sup>*</sup> Equal contribution · <sup>†</sup> Corresponding author</div>
+              <div class="affiliation-list">
+                <span><sup>1</sup> The Digital Port Technologies Lab, School of Computer Science, University of Nottingham Ningbo China</span>
+                <span><sup>2</sup> Cixi Institute of Biomedical Engineering, Ningbo Institute of Industrial Technology, Chinese Academy of Sciences</span>
+                <span><sup>3</sup> Beacons of Excellence Research and Innovation Institute, University of Nottingham Ningbo China</span>
+                <span><sup>4</sup> School of Electrical &amp; Electronic Engineering, Nanyang Technological University</span>
+              </div>
+            </div>
+            <div class="project-links" aria-label="Project links">
+              <a class="project-button primary" href="">Paper</a>
+              <a class="project-button" href="">Code</a>
+              <a class="project-button" href="#samples">Explore samples</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="content-section" id="abstract">
+      <div class="section-heading">
+        <h2 class="section-title">Abstract</h2>
+        <div class="section-body">
+          <p class="lead">Prevailing abstract visual reasoning benchmarks usually end with a single missing panel, leaving models little need to preserve a rule across multiple dependent decisions. We introduce <strong>Chain-of-Abstract Visual Reasoning (CAVR)</strong>, which extends the conventional 3×3 matrix into a 3×K chain: two complete reference rows expose the transformations, while a query row must be completed recursively from a visible prefix.</p>
+          <p class="content-block">To address this setting, <strong>Chain-Aware Recursive Induction (CARI)</strong> repeatedly applies a shared reasoning process in a learned rule space. Its Gated Attentional Recurrent Induction block maintains the step-wise reasoning state, Dual-Contrastive Attention emphasizes abstract rule evidence over appearance shortcuts, and a Step-Adaptive Error Gate filters each update before it is reused at the next step. Together, these components target coherent rule propagation while limiting error accumulation along the chain.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="paradigm">
+      <div class="section-heading">
+        <h2 class="section-title">Beyond 3×3:<br>The 3×K Paradigm</h2>
+        <div class="section-body">
+          <p class="lead">Conventional RPMs ask for a single missing panel in a 3×3 matrix. <strong>CAVR</strong> unfolds the problem across <strong>K columns</strong>, turning one-shot completion into a sequence of dependent reasoning steps.</p>
+          <p class="content-block">Two complete reference chains expose the step-wise transformations. The query row begins with a visible prefix; every predicted panel becomes evidence for the next step, so the complete rollout must remain coherent.</p>
+          <div class="segmented-control" role="group" aria-label="CAVR chain length">
+            <button class="segment-button k-btn active" type="button" data-mode="5" aria-pressed="true">3×5</button>
+            <button class="segment-button k-btn" type="button" data-mode="6" aria-pressed="false">3×6</button>
+            <button class="segment-button k-btn" type="button" data-mode="general" aria-pressed="false">General 3×K</button>
+          </div>
+          <div class="concept-board">
+            <div class="concept-board-header">
+              <div><h3 id="concept-config-title">3×5 chain</h3><p id="concept-config-summary">A visible prefix followed by three dependent predictions.</p></div>
+              <span class="concept-badge" id="concept-config-badge">K = 5</span>
+            </div>
+            <div class="chain-legend" aria-label="Diagram legend">
+              <span class="legend-item"><span class="legend-swatch"></span>Observed</span>
+              <span class="legend-item"><span class="legend-swatch rollout"></span>Recursive rollout</span>
+              <span class="legend-item"><span class="legend-swatch answer"></span>Final answer</span>
+            </div>
+            <div class="chain-board-scroll" tabindex="0" aria-label="Scrollable CAVR chain diagram"><div class="chain-matrix" id="grid-display" aria-live="polite"></div></div>
+            <div class="recursion-path" id="recursion-path" aria-label="Recursive inference path"></div>
+            <p class="concept-note">Reference rows stay fully observed. In the query row, later predictions depend on earlier rollout states; an early mistake can therefore propagate to the final answer.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="method">
+      <div class="section-heading">
+        <h2 class="section-title">CARI Method</h2>
+        <div class="section-body">
+          <p class="lead">CARI treats a 3×K problem as one recurrent reasoning process rather than a collection of independent panel predictions. At each step, the model reads the reference chains and the current query state, predicts the next panel, and feeds that result forward as evidence for the following step.</p>
+          <p class="content-block">This shared recursive loop keeps the inferred rule active across the full suffix. The final decision is therefore conditioned on the complete rollout, making coherence across intermediate states part of the reasoning problem.</p>
+
+          <div class="method-flow" aria-label="CARI recursive reasoning pipeline">
+            <div class="flow-step"><span class="method-index">Stage 01</span><strong>Encode context</strong><p>Extract a common representation from the two reference chains and the visible query prefix.</p></div>
+            <div class="flow-step"><span class="method-index">Stage 02</span><strong>Induce the rule</strong><p>Contrast candidate relations to isolate the transformation that is consistent across references.</p></div>
+            <div class="flow-step"><span class="method-index">Stage 03</span><strong>Update recursively</strong><p>Generate the next query state and reuse it as part of the context for the following step.</p></div>
+            <div class="flow-step"><span class="method-index">Stage 04</span><strong>Select the answer</strong><p>Match the final coherent rollout state against the answer candidates.</p></div>
+          </div>
+
+          <p class="method-kicker">Core components</p>
+          <div class="method-line" aria-label="CARI method components">
+            <div class="method-item">
+              <span class="method-index">Component 01</span>
+              <h3>Gated Attentional Recurrent Induction</h3>
+              <p>The GARI block carries a shared reasoning state from one column to the next. It reuses the same induction mechanism throughout the chain so that each prediction is made under the rule inferred from the references and the accumulated query history.</p>
+            </div>
+            <div class="method-item">
+              <span class="method-index">Component 02</span>
+              <h3>Dual-Contrastive Attention</h3>
+              <p>DCA compares supportive and competing relations when retrieving rule evidence. The contrastive interaction is designed to suppress appearance-level shortcuts and focus the recurrent update on relations that remain consistent across the reference chains.</p>
+            </div>
+            <div class="method-item">
+              <span class="method-index">Component 03</span>
+              <h3>Step-Adaptive Error Gate</h3>
+              <p>SEG controls how much of each newly predicted residual enters the next reasoning state. By adapting the update at every step, it filters unreliable changes before they can propagate through the remaining suffix.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="samples">
+      <div class="section-heading">
+        <h2 class="section-title">Explore Real<br>CAVR Samples</h2>
+        <div class="section-body">
+          <p class="lead">Browse complete samples from the local Center-configuration export. Each image keeps the 3×5 matrix, all eight answer candidates, and the recorded target together—nothing is reconstructed from placeholder panels.</p>
+          <div class="sample-facts" aria-label="Sample properties">
+            <span class="sample-fact">3×5 matrix</span><span class="sample-fact">8 candidates</span><span class="sample-fact">Center configuration</span>
+          </div>
+          <div class="segmented-control" role="group" aria-label="Choose a CAVR sample">
+            <button class="segment-button config-btn active" type="button" data-sample="5415" aria-pressed="true">5415</button>
+            <button class="segment-button config-btn" type="button" data-sample="5470" aria-pressed="false">5470</button>
+            <button class="segment-button config-btn" type="button" data-sample="610" aria-pressed="false">610</button>
+            <button class="segment-button config-btn" type="button" data-sample="7560" aria-pressed="false">7560</button>
+            <button class="segment-button config-btn" type="button" data-sample="8083" aria-pressed="false">8083</button>
+          </div>
+          <figure class="sample-viewer" id="sample-viewer">
+            <img id="sample-image" src="assets/cavr_samples/RAVEN_5415_train.png" alt="CAVR 3 by 5 Center-configuration sample RAVEN 5415 with eight answer candidates" width="1180" height="750">
+            <figcaption class="sample-caption">
+              <strong id="sample-id">RAVEN_5415_train</strong>
+              <span id="sample-details">3×5 · 8 candidates · recorded target: choice 6</span>
+              <span class="sample-status" id="sample-status">Local sample export</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="bibtex">
+      <div class="section-heading">
+        <h2 class="section-title">BibTeX</h2>
+        <div class="section-body">
+          <p class="bibtex-note">Use the following citation for CARI. The paper and code links will be added when their public URLs are available.</p>
+          <div class="bibtex-box">
+            <button class="copy-button" id="copy-bibtex" type="button" aria-label="Copy BibTeX citation">Copy</button>
+            <pre id="bibtex-entry">@inproceedings{cari2027chain,
+  title     = {CARI: Chain-Aware Recursive Induction for Coherent Multi-Step Abstract Reasoning},
+  author    = {Li, Chengtai and Chen, Huiwen and Ren, Jianfeng and Bai, Ruibin and Zhao, Yitian and Jiang, Xudong},
+  booktitle = {Proceedings of the 41st AAAI Conference on Artificial Intelligence (AAAI)},
+  year      = {2027}
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>CARI: Chain-Aware Recursive Induction for Coherent Multi-Step Abstract Reasoning</p>
+      <p>AAAI 2027</p>
+    </footer>
+  </main>
+
+  <script>
+    const kButtons = document.querySelectorAll('.k-btn');
+    const gridDisplay = document.getElementById('grid-display');
+    const recursionPath = document.getElementById('recursion-path');
+    const conceptTitle = document.getElementById('concept-config-title');
+    const conceptSummary = document.getElementById('concept-config-summary');
+    const conceptBadge = document.getElementById('concept-config-badge');
+
+    function conceptColumns(mode) {
+      if (mode === 'general') return ['1', '2', '3', '…', 'K−1', 'K'];
+      return Array.from({ length: Number(mode) }, (_, index) => String(index + 1));
+    }
+
+    function generateGrid(mode) {
+      const columns = conceptColumns(mode);
+      const isGeneral = mode === 'general';
+      gridDisplay.innerHTML = '';
+      gridDisplay.style.setProperty('--cols', columns.length);
+
+      ['Reference A', 'Reference B', 'Query'].forEach((rowName, rowIndex) => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'chain-row';
+        const rowLabel = document.createElement('span');
+        rowLabel.className = 'row-label';
+        rowLabel.textContent = rowName;
+        rowDiv.appendChild(rowLabel);
+        const cells = document.createElement('div');
+        cells.className = 'row-cells';
+
+        columns.forEach((columnLabel, colIndex) => {
+          const cell = document.createElement('div');
+          cell.className = 'chain-cell';
+          let token = `P${columnLabel}`;
+          let caption = 'Observed';
+          if (columnLabel === '…') {
+            cell.classList.add('continue'); token = '…'; caption = 'Continue';
+          } else if (rowIndex === 2 && colIndex < 2) {
+            cell.classList.add('visible'); caption = 'Visible prefix';
+          } else if (rowIndex === 2 && colIndex === columns.length - 1) {
+            cell.classList.add('answer'); token = isGeneral ? 'Pₖ' : `P${columnLabel}`; caption = 'Final answer';
+          } else if (rowIndex === 2) {
+            cell.classList.add('rollout'); token = columnLabel === 'K−1' ? 'Pₖ₋₁' : `P${columnLabel}`; caption = 'Predicted state';
+          }
+          const tokenLabel = document.createElement('span');
+          tokenLabel.className = 'cell-token'; tokenLabel.textContent = token;
+          const captionLabel = document.createElement('span');
+          captionLabel.className = 'cell-caption'; captionLabel.textContent = caption;
+          cell.append(tokenLabel, captionLabel);
+          cells.appendChild(cell);
+        });
+
+        rowDiv.appendChild(cells);
+        gridDisplay.appendChild(rowDiv);
+      });
+
+      conceptTitle.textContent = isGeneral ? 'General 3×K chain' : `3×${mode} chain`;
+      conceptBadge.textContent = isGeneral ? 'variable K' : `K = ${mode}`;
+      const predictionCount = isGeneral ? 'a variable-length rollout' : `${Number(mode) - 2} dependent predictions`;
+      conceptSummary.textContent = `A visible prefix followed by ${predictionCount}.`;
+      const steps = isGeneral ? ['Visible prefix','Predict step 1','…','Predict step K−2','Answer'] : ['Visible prefix', ...Array.from({ length: Number(mode) - 3 }, (_, i) => `Predict step ${i + 1}`), 'Answer'];
+      recursionPath.replaceChildren();
+      steps.forEach((step, index) => {
+        if (index > 0) {
+          const arrow = document.createElement('span'); arrow.className = 'path-arrow'; arrow.textContent = '→'; recursionPath.appendChild(arrow);
+        }
+        const stepLabel = document.createElement('span'); stepLabel.className = 'path-step'; stepLabel.textContent = step; recursionPath.appendChild(stepLabel);
+      });
+    }
+
+    kButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        kButtons.forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
+        button.classList.add('active'); button.setAttribute('aria-pressed', 'true'); generateGrid(button.dataset.mode);
+      });
+    });
+    generateGrid('5');
+
+    const sampleData = { '5415': { target: 6 }, '5470': { target: 1 }, '610': { target: 7 }, '7560': { target: 6 }, '8083': { target: 3 } };
+    const sampleButtons = document.querySelectorAll('.config-btn[data-sample]');
+    const sampleImage = document.getElementById('sample-image');
+    const sampleId = document.getElementById('sample-id');
+    const sampleDetails = document.getElementById('sample-details');
+    const sampleStatus = document.getElementById('sample-status');
+    const sampleViewer = document.getElementById('sample-viewer');
+
+    sampleButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.sample;
+        sampleButtons.forEach(item => { item.classList.remove('active'); item.setAttribute('aria-pressed', 'false'); });
+        button.classList.add('active'); button.setAttribute('aria-pressed', 'true');
+        sampleViewer.classList.remove('has-error');
+        sampleStatus.textContent = 'Loading local sample…';
+        sampleImage.src = `assets/cavr_samples/RAVEN_${id}_train.png`;
+        sampleImage.alt = `CAVR 3 by 5 Center-configuration sample RAVEN ${id} with eight answer candidates`;
+        sampleId.textContent = `RAVEN_${id}_train`;
+        sampleDetails.textContent = `3×5 · 8 candidates · recorded target: choice ${sampleData[id].target}`;
+      });
+    });
+
+    sampleImage.addEventListener('load', () => { sampleViewer.classList.remove('has-error'); sampleStatus.textContent = 'Local sample export'; });
+    sampleImage.addEventListener('error', () => { sampleViewer.classList.add('has-error'); sampleStatus.textContent = 'Sample asset unavailable'; });
+
+    const copyBibtexButton = document.getElementById('copy-bibtex');
+    const bibtexEntry = document.getElementById('bibtex-entry');
+
+    copyBibtexButton.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(bibtexEntry.textContent);
+        copyBibtexButton.textContent = 'Copied';
+      } catch (error) {
+        copyBibtexButton.textContent = 'Select text';
+      }
+
+      window.setTimeout(() => {
+        copyBibtexButton.textContent = 'Copy';
+      }, 1600);
+    });
+  </script>
+</body>
+</html>

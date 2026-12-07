@@ -1,0 +1,7 @@
+.DS_Store
+assets/cavr_panels/
+generate_cavr_panels.py
+index_backup.html
+index_interactive.html
+index_original.html
+index_paper_style_backup.html
