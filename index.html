@@ -50,40 +50,31 @@
     }
 
     .hero-top {
-      position: relative;
       min-height: 78svh;
-      display: flex;
+      display: grid;
       align-items: center;
-      isolation: isolate;
-      background-image:
-        linear-gradient(90deg, rgba(251,248,243,.05) 0%, rgba(251,248,243,.28) 42%, rgba(244,238,230,.88) 70%, rgba(244,238,230,.98) 100%),
-        linear-gradient(180deg, rgba(255,255,255,.24) 0%, rgba(255,255,255,.02) 58%, rgba(251,248,243,.98) 100%),
-        url("assets/cavr_samples/RAVEN_5415_train.png");
-      background-position: center, center, left 48%;
-      background-repeat: no-repeat;
-      background-size: cover, cover, min(69vw, 1080px) auto;
-    }
-
-    .hero-top::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      height: 150px;
-      background: linear-gradient(180deg, rgba(251,248,243,0) 0%, var(--paper) 90%);
-      pointer-events: none;
-      z-index: -1;
     }
 
     .hero-inner {
-      width: min(1640px, calc(100% - 80px));
+      width: min(1500px, calc(100% - 64px));
       margin: 0 auto;
-      display: flex;
-      justify-content: flex-end;
-      padding: 70px 0 96px;
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 4%;
+    }
+
+    .hero-figure {
+      display: block;
+      width: 100%;
+      height: auto;
+      mix-blend-mode: multiply;
     }
 
     .hero-copy {
-      width: min(760px, 58vw);
+      min-width: 0;
+      container-type: inline-size;
       text-align: right;
       animation: hero-in 760ms cubic-bezier(.2,.75,.2,1) both;
     }
@@ -102,20 +93,14 @@
       margin: 0;
       color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
-      font-size: 48px;
-      line-height: 1.04;
+      font-size: clamp(1.55rem, 7cqi, 3rem);
+      line-height: 1.12;
       font-weight: 760;
       letter-spacing: 0;
-      text-shadow: 0 1px 0 rgba(255,255,255,.78);
-    }
-
-    .title-line { display: block; }
-    .tagline {
-      max-width: 680px;
-      margin: 24px 0 0 auto;
-      color: rgba(41,48,58,.82);
-      font-size: 18px;
-      line-height: 1.55;
+      max-width: 28ch;
+      margin-inline-start: auto;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
     }
 
     .hero-authors {
@@ -425,17 +410,7 @@
     }
 
     @media (max-width: 900px) {
-      .hero-top {
-        min-height: 72svh;
-        background-image:
-          linear-gradient(90deg,rgba(251,248,243,.14) 0%,rgba(251,248,243,.46) 38%,rgba(244,238,230,.92) 72%,rgba(244,238,230,.99) 100%),
-          linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.03) 58%,rgba(251,248,243,.98) 100%),
-          url("assets/cavr_samples/RAVEN_5415_train.png");
-        background-size: cover, cover, 82vw auto;
-      }
-      .hero-inner { width: min(100% - 34px,760px); padding: 56px 0 74px; }
-      .hero-copy { width: min(620px,75vw); }
-      .title { font-size: 39px; }
+      .hero-inner { width: calc(100% - 36px); padding: 48px 0; }
       .section-heading { grid-template-columns: 1fr; gap: 18px; }
       .method-flow { grid-template-columns: repeat(2,minmax(0,1fr)); }
       .method-line { grid-template-columns: 1fr; }
@@ -444,21 +419,15 @@
     @media (max-width: 600px) {
       .container { width: min(100% - 30px,1000px); }
       .hero { margin-bottom: 52px; }
-      .hero-top {
-        min-height: 78svh;
-        align-items: flex-end;
-        background-image:
-          linear-gradient(90deg,rgba(251,248,243,.28) 0%,rgba(251,248,243,.52) 42%,rgba(244,238,230,.92) 78%,rgba(244,238,230,.99) 100%),
-          linear-gradient(180deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.08) 40%,rgba(251,248,243,.99) 100%),
-          url("assets/cavr_samples/RAVEN_5415_train.png");
-        background-position: center, center, 34% 18%;
-        background-size: cover, cover, 150vw auto;
+      .hero-top { min-height: auto; }
+      .hero-inner {
+        width: calc(100% - 32px);
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 28px 0 36px;
       }
-      .hero-inner { width: calc(100% - 28px); padding: 52px 0 60px; }
-      .hero-copy { width: 100%; }
+      .hero-figure { width: min(100%, 380px); justify-self: center; }
       .eyebrow { font-size: 12px; }
-      .title { font-size: 29px; line-height: 1.08; }
-      .tagline { font-size: 15px; }
       .hero-authors { font-size: 13px; }
       .affiliation-list { display: none; }
       .project-links { gap: 8px; }
@@ -496,10 +465,10 @@
     <header class="hero" aria-label="CARI project overview">
       <div class="hero-top">
         <div class="hero-inner">
+          <img class="hero-figure" src="assets/figures/figure-1-matrix.png" width="1074" height="629" alt="CAVR Figure 1: two reference rows and a partially hidden query row in a three-by-five matrix.">
           <div class="hero-copy">
             <p class="eyebrow">AAAI 2027</p>
-            <h1 class="title"><span class="title-line">CARI: Chain-Aware</span><span class="title-line">Recursive Induction for Coherent</span><span class="title-line">Multi-Step Abstract Reasoning</span></h1>
-            <p class="tagline">Introducing the CAVR Benchmark</p>
+            <h1 class="title">CARI: Chain-Aware Recursive Induction for Coherent Multi-Step Abstract Reasoning</h1>
             <div class="hero-authors">
               <div class="author-list">
                 <span>Chengtai Li<sup>1,2,*</sup></span>,
