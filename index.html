@@ -602,8 +602,6 @@
             <button class="segment-button config-btn active" type="button" data-sample="5415" aria-pressed="true">5415</button>
             <button class="segment-button config-btn" type="button" data-sample="5470" aria-pressed="false">5470</button>
             <button class="segment-button config-btn" type="button" data-sample="610" aria-pressed="false">610</button>
-            <button class="segment-button config-btn" type="button" data-sample="7560" aria-pressed="false">7560</button>
-            <button class="segment-button config-btn" type="button" data-sample="8083" aria-pressed="false">8083</button>
           </div>
           <figure class="sample-viewer" id="sample-viewer">
             <img id="sample-image" src="assets/cavr_samples/RAVEN_5415_train.png" alt="CAVR 3 by 5 Center-configuration sample RAVEN 5415 with eight answer candidates" width="1180" height="750">
@@ -757,7 +755,7 @@
     });
     generateGrid('5');
 
-    const sampleData = { '5415': { target: 6 }, '5470': { target: 1 }, '610': { target: 7 }, '7560': { target: 6 }, '8083': { target: 3 } };
+    const sampleData = { '5415': { target: 6 }, '5470': { target: 1 }, '610': { target: 7 } };
     const sampleButtons = document.querySelectorAll('.config-btn[data-sample]');
     const sampleImage = document.getElementById('sample-image');
     const sampleId = document.getElementById('sample-id');
