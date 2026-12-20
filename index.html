@@ -355,6 +355,25 @@
     .method-item h3 { margin: 0 0 10px; color: var(--accent-deep); font-size: 15px; line-height: 1.35; }
     .method-item p { margin: 0; color: #3e4752; font-size: 13px; line-height: 1.58; }
 
+    #related-research h3 { margin: 0 0 12px; color: var(--accent-deep); font-size: 18px; }
+    #related-research ul + h3 { margin-top: 32px; }
+    .dataset-credit { margin: 0 0 18px; color: var(--ink); font-size: 16px; }
+    .dataset-credit a { color: var(--accent); text-underline-offset: 3px; }
+    .related-papers { margin: 0; padding: 0; list-style: none; }
+    .related-papers li + li { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .related-papers a {
+      display: block;
+      text-wrap: balance;
+      color: var(--accent);
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.45;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    .related-papers a:hover { color: var(--accent-deep); }
+    .related-papers p { margin: 4px 0 0; color: var(--ink-soft); font-size: 14px; }
+
     .bibtex-note {
       margin: 0 0 18px;
       color: var(--ink-soft);
@@ -471,7 +490,7 @@
             <h1 class="title">CARI: Chain-Aware Recursive Induction Towards Coherent Multi-Step Visual Reasoning</h1>
             <div class="hero-authors">
               <div class="author-list">
-                <span>Chengtai Li<sup>1,2,*</sup></span>,
+                <span><a href="https://wozhendetainanle.github.io/" target="_blank" rel="noopener noreferrer" style="color: var(--accent)">Chengtai Li</a><sup>1,2,*</sup></span>,
                 <span>Huiwen Chen<sup>1,*</sup></span>,
                 <span>Jianfeng Ren<sup>1,3,†</sup></span>,
                 <span>Ruibin Bai<sup>1,3</sup></span>,
@@ -487,7 +506,7 @@
               </div>
             </div>
             <div class="project-links" aria-label="Project links">
-              <a class="project-button primary" href="">Paper</a>
+              <a class="project-button primary" href="https://arxiv.org/abs/2612.27114" target="_blank" rel="noopener noreferrer">Paper</a>
               <a class="project-button" href="">Code</a>
               <a class="project-button" href="#samples">Explore samples</a>
             </div>
@@ -510,7 +529,7 @@
       <div class="section-heading">
         <h2 class="section-title">Beyond 3×3:<br>The 3×K Paradigm</h2>
         <div class="section-body">
-          <p class="lead">Conventional RPMs ask for a single missing panel in a 3×3 matrix. <strong>CAVR</strong> unfolds the problem across <strong>K columns</strong>, turning one-shot completion into a sequence of dependent reasoning steps.</p>
+          <p class="lead">Conventional RPMs ask for a single missing panel in a 3×3 matrix. To solve these puzzles, <a href="https://wozhendetainanle.github.io/#paper-dsrf" target="_blank" rel="noopener noreferrer" style="color: var(--accent)">DSRF</a> (Li et al., NeurIPS 2025) infers rules by examining different combinations of visual attributes. <strong>CAVR</strong> unfolds the problem across <strong>K columns</strong>, turning one-shot completion into a sequence of dependent reasoning steps.</p>
           <p class="content-block">Two complete reference chains expose the step-wise transformations. The query row begins with a visible prefix; every predicted panel becomes evidence for the next step, so the complete rollout must remain coherent.</p>
           <div class="segmented-control" role="group" aria-label="CAVR chain length">
             <button class="segment-button k-btn active" type="button" data-mode="5" aria-pressed="true">3×5</button>
@@ -598,11 +617,50 @@
       </div>
     </section>
 
+    <section class="content-section" id="related-research">
+      <div class="section-heading">
+        <h2 class="section-title">Related Research</h2>
+        <div class="section-body">
+          <h3>Datasets</h3>
+          <p class="dataset-credit">Our CAVR dataset generator builds on the open-source I-RAVEN implementation in <a href="https://github.com/cwhy/i-raven" target="_blank" rel="noopener noreferrer">cwhy/i-raven</a>.</p>
+          <ul class="related-papers">
+            <li>
+              <a href="https://arxiv.org/abs/2002.06838" target="_blank" rel="noopener noreferrer">I-RAVEN — Stratified Rule-Aware Network for Abstract Visual Reasoning</a>
+              <p>Hu et al. · AAAI 2021</p>
+            </li>
+            <li>
+              <a href="https://openaccess.thecvf.com/content_CVPR_2019/html/Zhang_RAVEN_A_Dataset_for_Relational_and_Analogical_Visual_REasoNing_CVPR_2019_paper.html" target="_blank" rel="noopener noreferrer">RAVEN: A Dataset for Relational and Analogical Visual REasoNing</a>
+              <p>Zhang et al. · CVPR 2019</p>
+            </li>
+            <li>
+              <a href="https://openaccess.thecvf.com/content/CVPR2021/html/Benny_Scale-Localized_Abstract_Reasoning_CVPR_2021_paper.html" target="_blank" rel="noopener noreferrer">RAVEN-FAIR — Scale-Localized Abstract Reasoning</a>
+              <p>Benny et al. · CVPR 2021</p>
+            </li>
+          </ul>
+          <h3>Reasoning Methods</h3>
+          <ul class="related-papers">
+            <li>
+              <a href="https://wozhendetainanle.github.io/#paper-dircr" target="_blank" rel="noopener noreferrer">DIRCR: Dual-Inference Rule-Contrastive Reasoning for Solving RAVENs</a>
+              <p>Zhang et al. · ICASSP 2026</p>
+            </li>
+            <li>
+              <a href="https://wozhendetainanle.github.io/#paper-dsrf" target="_blank" rel="noopener noreferrer">DSRF: A Dynamic and Scalable Reasoning Framework for Solving RPMs</a>
+              <p>Li et al. · NeurIPS 2025</p>
+            </li>
+            <li>
+              <a href="https://wozhendetainanle.github.io/#paper-darr" target="_blank" rel="noopener noreferrer">DARR: A Dual-Branch Arithmetic Regression Reasoning Framework for Solving Machine Number Reasoning</a>
+              <p>Li et al. · AAAI 2025</p>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="content-section" id="bibtex">
       <div class="section-heading">
         <h2 class="section-title">BibTeX</h2>
         <div class="section-body">
-          <p class="bibtex-note">Use the following citation for CARI. The paper and code links will be added when their public URLs are available.</p>
+          <p class="bibtex-note">Use the following citation for CARI. The code link will be added when it becomes available.</p>
           <div class="bibtex-box">
             <button class="copy-button" id="copy-bibtex" type="button" aria-label="Copy BibTeX citation">Copy</button>
             <pre id="bibtex-entry">@inproceedings{cari2027chain,
